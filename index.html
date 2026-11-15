@@ -99,7 +99,51 @@
     .kid-chip .tt { font-size: 0.78rem; opacity: 0.9; direction: rtl; }
     .kid-chip[aria-pressed="true"] { background: white; color: #3f3fae; border-color: white; box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
 
-    .acc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .acc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    /* Savings breakdown bar */
+    .sv-bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,0.35); margin-top: 8px; }
+    .sv-bar span { display: block; height: 100%; }
+    .sv-al  { background: #16a34a; } .sv-int { background: #f59e0b; } .sv-oth { background: #e0e7ff; }
+    .sv-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; font-size: 0.8rem; margin-top: 6px; }
+    .sv-legend.compact { font-size: 0.7rem; gap: 0 6px; }
+    .sv-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 3px; vertical-align: middle; border: 1px solid rgba(255,255,255,0.8); }
+    /* Savings goal */
+    .goal-card { padding: 14px 16px; }
+    .goal-card:empty { display: none; }
+    .goal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .goal-head b { font-size: 1.05rem; }
+    .goal-track { height: 14px; background: #eef0fd; border-radius: 7px; overflow: hidden; margin: 8px 0 6px; }
+    .goal-track span { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); border-radius: 7px; }
+    [dir="rtl"] .goal-track span { margin-inline-start: 0; }
+    .goal-line { font-size: 0.95rem; }
+    .goal-eta { font-size: 0.85rem; color: #555; margin-top: 4px; }
+    .empty-goal { display: flex; justify-content: space-between; align-items: center; color: #666; }
+    /* What's new (parents) */
+    .news { background: #fff7ed; border: 2px solid #fdba74; border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; }
+    .news-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; color: #9a3412; }
+    .news ul { list-style: none; margin-top: 8px; font-size: 0.85rem; }
+    .news li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px dashed #fed7aa; }
+    .news li small { color: #888; display: block; }
+    .news li b { direction: ltr; white-space: nowrap; }
+    /* List / table toggle + ledger table */
+    .view-toggle { display: flex; flex: 0 0 auto; gap: 4px; background: #f3f4f6; border-radius: 50px; padding: 3px; }
+    .view-toggle button { border: none; background: none; border-radius: 50px; padding: 0 10px; min-height: 32px; font-size: 0.82rem; font-weight: 600; color: #555; white-space: nowrap; }
+    .view-toggle button[aria-pressed="true"] { background: white; color: #3f3fae; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+    .period { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
+    .period button { flex: 1 0 auto; border: 2px solid #e5e7eb; background: white; border-radius: 50px; min-height: 34px; padding: 0 8px; font-size: 0.78rem; }
+    .period button[aria-pressed="true"] { border-color: #667eea; background: #eef0fd; color: #3f3fae; font-weight: 700; }
+    .ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ledger-col { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; min-width: 0; }
+    .ledger-col h4 { font-size: 0.9rem; padding: 8px 10px; }
+    .ledger-col.in h4 { background: #dcfce7; color: #166534; }
+    .ledger-col.out h4 { background: #fee2e2; color: #991b1b; }
+    .ledger-row { display: flex; justify-content: space-between; gap: 6px; padding: 6px 10px; border-top: 1px solid #f3f4f6; font-size: 0.8rem; }
+    .ledger-row .d { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ledger-row small { display: block; color: #999; font-size: 0.7rem; }
+    .ledger-row b { white-space: nowrap; direction: ltr; }
+    .ledger-total { display: flex; justify-content: space-between; padding: 8px 10px; border-top: 2px solid #e5e7eb; font-weight: 800; font-size: 0.85rem; background: #f9fafb; }
+    .ledger-empty { padding: 10px; color: #aaa; font-size: 0.8rem; text-align: center; }
+    .ledger-net { display: flex; justify-content: space-between; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #eef0fd; font-weight: 800; }
     .acc { border-radius: 16px; padding: 10px 8px; color: white; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
     .acc .ic { font-size: 1.3rem; }
     .acc .lb { font-size: 0.82rem; font-weight: 600; }
@@ -156,6 +200,10 @@
     .kid-accs .lb { font-size: 1.05rem; }
     .kid-accs .ds { font-size: 0.8rem; opacity: 0.85; }
     .kid-accs .am { margin-inline-start: auto; font-size: 1.5rem; }
+    .kid-accs .sv-card { display: block; }
+    .sv-top { display: flex; align-items: center; gap: 12px; }
+    .sv-card .sv-bar { height: 16px; border-radius: 8px; margin-top: 12px; }
+    .sv-card .sv-legend { font-size: 0.85rem; font-weight: 600; }
 
     /* ── Bottom sheet ── */
     .overlay { position: fixed; inset: 0; background: rgba(17,24,39,0.5); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
@@ -238,6 +286,7 @@
     <button class="pill-btn" data-action="logout">יציאה</button>
   </div>
   <div class="kid-chips" id="kidChips"></div>
+  <div class="news" id="newsBox" hidden></div>
   <div class="acc-row" id="parentAccs"></div>
   <div class="big-actions">
     <button class="btn red"   data-sheet="expense"><b>➖</b>הוצאה</button>
@@ -249,6 +298,7 @@
     <button data-sheet="adjust">✏️ תיקון יתרה</button>
     <button data-action="settings">⚙️ הגדרות</button>
   </div>
+  <div class="card goal-card" id="parentGoal"></div>
   <section class="card">
     <h2><span id="recentTitle">פעולות אחרונות</span><button class="link-btn" data-action="log">📋 יומן מלא</button></h2>
     <ul class="tx-list" id="recentList"></ul>
@@ -263,7 +313,10 @@
   </div>
   <div class="filter" id="logFilter"></div>
   <section class="card">
+    <h2><span>פעולות</span><span class="view-toggle" data-view-for="log"></span></h2>
+    <div class="period" id="logPeriod" hidden></div>
     <ul class="tx-list" id="logList"></ul>
+    <div id="logTable" hidden></div>
     <button class="btn ghost" id="logMore" style="margin-top:10px;display:none">טען עוד</button>
   </section>
 </main>
@@ -276,7 +329,7 @@
   </div>
   <section class="card">
     <h2>📅 דמי כיס שבועיים</h2>
-    <p class="note">🤖 מופקדים אוטומטית בכל יום שישי ב־11:59. אפשר לכבות לכל ילד/ה בנפרד (למשל בחופשה).</p>
+    <p class="note">🤖 מופקדים אוטומטית בכל יום שישי ב־11:59, יחד עם הריבית השבועית לחיסכון (הריבית החודשית מחולקת לשבועות). אפשר לכבות לכל ילד/ה בנפרד (למשל בחופשה).</p>
     <div id="allowanceRows"></div>
   </section>
   <section class="card">
@@ -305,9 +358,12 @@
   <div class="kid-total"><div>סה״כ יש לי</div><div class="big" id="kidTotal"></div></div>
   <div class="kid-allow" id="kidAllow"></div>
   <div class="kid-accs" id="kidAccs"></div>
+  <div class="card goal-card" id="kidGoal"></div>
   <section class="card">
-    <h2>📋 מה קרה בחשבון</h2>
+    <h2>📋 מה קרה בחשבון <span class="view-toggle" data-view-for="kid"></span></h2>
+    <div class="period" id="kidPeriod" hidden></div>
     <ul class="tx-list" id="kidList"></ul>
+    <div id="kidTable" hidden></div>
   </section>
 </main>
 
@@ -366,8 +422,9 @@
   </form>
 
   <!-- Interest -->
-  <form id="f-interest" data-title="📈 ריבית לחשבון השקעה">
+  <form id="f-interest" data-title="📈 ריבית חד־פעמית לחיסכון">
     <div class="sheet-body">
+      <p class="hint">ריבית שבועית נוספת אוטומטית עם דמי הכיס (לפי ההגדרות). כאן מוסיפים ריבית נוספת חד־פעמית.</p>
       <div class="field"><span class="lbl">למי?</span><div class="seg" id="interestWho"></div></div>
       <div class="field"><span class="lbl">סכום (₪)</span>
         <input class="input amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0" required></div>
@@ -381,10 +438,9 @@
   <form id="f-adjust" data-title="✏️ תיקון יתרה">
     <div class="sheet-body">
       <p class="hint">קובע את היתרה המדויקת. ההפרש נרשם ביומן הפעולות.</p>
-      <div class="row3">
+      <div class="row3" style="grid-template-columns:1fr 1fr">
         <div class="field"><label>🛍️ בזבוזים</label><input class="input" name="spending" inputmode="decimal" autocomplete="off"></div>
         <div class="field"><label>🐷 חסכון</label><input class="input" name="savings" inputmode="decimal" autocomplete="off"></div>
-        <div class="field"><label>📈 השקעה</label><input class="input" name="invest" inputmode="decimal" autocomplete="off"></div>
       </div>
     </div>
     <div class="sheet-foot"><button class="btn" type="submit">💾 שמור יתרה</button></div>
@@ -417,6 +473,19 @@
       <p class="hint" id="undoHint"></p>
     </div>
     <div class="sheet-foot"><button class="btn red" type="submit">↩️ בטל פעולה</button></div>
+  </form>
+
+  <!-- Savings goal -->
+  <form id="f-goal" data-title="🎯 יעד חיסכון" autocomplete="off">
+    <div class="sheet-body">
+      <div class="field"><label>בשביל מה חוסכים?</label>
+        <input class="input" name="gtitle" maxlength="60" placeholder="לדוגמה: משחק מחשב" required></div>
+      <div class="field"><span class="lbl">כמה צריך? (₪)</span>
+        <input class="input amount" name="gtarget" inputmode="decimal" autocomplete="off" placeholder="0" required enterkeyhint="done"></div>
+      <p class="hint">הכסף בחיסכון נספר כהתקדמות ליעד. נראה לך כמה שבועות נשארו לפי דמי הכיס והריבית.</p>
+      <button class="btn ghost" type="button" id="goalClear" data-action="goal-clear">🗑️ הסרת היעד</button>
+    </div>
+    <div class="sheet-foot"><button class="btn green" type="submit">🎯 שמירת היעד</button></div>
   </form>
 
   <!-- Change my password -->
@@ -475,9 +544,10 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
 
 const ACCOUNTS = [
   { key: 'בזבוזים', col: 'spending', icon: '🛍️', cls: 'spending', desc: 'לקניות ושמחות' },
-  { key: 'חסכון',   col: 'savings',  icon: '🐷', cls: 'savings',  desc: 'לחיסכון לעתיד' },
-  { key: 'השקעה',   col: 'invest',   icon: '📈', cls: 'invest',   desc: 'גדל עם הזמן!' },
+  { key: 'חסכון',   col: 'savings',  icon: '🐷', cls: 'savings',  desc: 'חוסכים וגדלים עם ריבית!' },
 ];
+// The old "השקעה" account was merged into "חסכון"; old entries are shown as חסכון.
+const acctLabel = a => a === 'השקעה' ? 'חסכון' : a;
 const MAX_AMOUNT = 99_999;
 const PAGE = 50;
 
@@ -486,7 +556,11 @@ const S = {
   profile: null,      // { id, username, display_name, role, child_id }
   children: [],       // [{ id, name, avatar }]
   balances: {},       // childId -> { spending, savings, invest }
-  allowance: {},      // childId -> { spending, savings, invest, auto_active }
+  allowance: {},      // childId -> { spending, savings, interest_monthly, auto_active }
+  breakdown: {},      // childId -> { allowance, interest, other_in, taken_out } (savings)
+  goals: {},          // childId -> { target, title } (open goal)
+  views: {},          // list key -> 'list' | 'table'
+  period: 'month',    // table period: month | prev | 3m | all
   names: {},          // profile id -> display name (parents only)
   selected: null,     // selected child id (parent view)
   logFilter: 'all',
@@ -580,19 +654,32 @@ async function loadChildrenAndBalances() {
   ]);
   S.children = children;
   S.balances = Object.fromEntries(balances.map(b => [b.child_id, b]));
-  await loadAllowance();
+  await Promise.all([loadAllowance(), loadSavingsInfo()]);
 }
-const DEFAULT_ALLOWANCE = { spending: 5, savings: 5, invest: 10, auto_active: true };
+const DEFAULT_ALLOWANCE = { spending: 5, savings: 15, interest_monthly: 5, auto_active: true };
 async function loadAllowance() {
-  const rows = await q(sb.from('allowance').select('child_id,spending,savings,invest,auto_active'));
+  const rows = await q(sb.from('allowance').select('child_id,spending,savings,interest_monthly,auto_active'));
   S.allowance = Object.fromEntries(rows.map(r => [r.child_id, r]));
 }
 const allowanceOf = id => S.allowance[id] || DEFAULT_ALLOWANCE;
-const allowanceTotal = a => Number(a.spending) + Number(a.savings) + Number(a.invest);
+/** Weekly share of the monthly interest (same rounding as the server). */
+const weeklyInterest = a => Math.round(Number(a.interest_monthly || 0) * 12 / 52 * 100) / 100;
+const allowanceTotal = a => Number(a.spending) + Number(a.savings) + weeklyInterest(a);
+/** Savings breakdown (allowance / interest / other) and open savings goals. */
+async function loadSavingsInfo() {
+  const [bd, goals] = await Promise.all([
+    q(sb.from('savings_breakdown').select('child_id,allowance,interest,other_in,taken_out')),
+    q(sb.from('savings_goals').select('child_id,target,title').is('closed_at', null)),
+  ]);
+  S.breakdown = Object.fromEntries(bd.map(r => [r.child_id, r]));
+  S.goals = Object.fromEntries(goals.map(r => [r.child_id, r]));
+}
 async function refreshBalances() {
   const balances = await q(sb.from('balances').select('child_id,spending,savings,invest'));
   S.balances = Object.fromEntries(balances.map(b => [b.child_id, b]));
+  await loadSavingsInfo();
 }
+const savingsOf = id => { const b = S.balances[id] || {}; return Number(b.savings || 0) + Number(b.invest || 0); };
 async function fetchTx({ child = 'all', from = 0, limit = PAGE } = {}) {
   let query = sb.from('transactions_current')
     .select('id,group_id,child_id,account,amount,type,description,note,hidden_from_child,created_at,reverses_group,auto,entered_by,last_edited_by,last_edited_at,edit_count')
@@ -647,11 +734,11 @@ function historyHtml(tx) {
     ? { type: first.prev_type, amount: first.prev_amount, account: first.prev_account, description: first.prev_description }
     : tx;
   let html = `<div class="h-item"><b>מקור:</b> ${sanitize(fmtDT(tx.created_at))} · ${sanitize(orig.type)} · ${creator}
-    <div>${sanitize(orig.description)} · ${sanitize(orig.account)} · <span dir="ltr">${sanitize(signed(orig.amount))}</span></div></div>`;
+    <div>${sanitize(orig.description)} · ${sanitize(acctLabel(orig.account))} · <span dir="ltr">${sanitize(signed(orig.amount))}</span></div></div>`;
   for (const e of tx.edits) {
     const ch = [];
     if (Number(e.prev_amount) !== Number(e.amount)) ch.push(`סכום: <span dir="ltr">${sanitize(signed(e.prev_amount))}</span> ← <span dir="ltr">${sanitize(signed(e.amount))}</span>`);
-    if (e.prev_account !== e.account) ch.push(`חשבון: ${sanitize(e.prev_account)} ← ${sanitize(e.account)}`);
+    if (e.prev_account !== e.account) ch.push(`חשבון: ${sanitize(acctLabel(e.prev_account))} ← ${sanitize(acctLabel(e.account))}`);
     if (e.prev_type !== e.type) ch.push(`סוג: ${sanitize(e.prev_type)} ← ${sanitize(e.type)}`);
     if (e.prev_description !== e.description) ch.push(`תיאור: ${sanitize(e.prev_description)} ← ${sanitize(e.description)}`);
     html += `<div class="h-item"><b>✏️ ${sanitize(fmtDT(e.edited_at))}</b> · ע״י ${editorHtml(tx, e.edited_by)}
@@ -684,7 +771,7 @@ function renderTxList(ul, rows, { showChild = false, showWho = false, canUndo = 
     const meta = [
       `<span class="badge ${badgeCls(tx.type, amt)}">${sanitize(tx.type)}</span>`,
       showChild && child ? `<span>${sanitize(child.avatar)} ${sanitize(child.name)}</span>` : '',
-      `<span>${sanitize(tx.account)}</span>`,
+      `<span>${sanitize(acctLabel(tx.account))}</span>`,
       `<span>${sanitize(fmtDT(tx.created_at))}</span>`,
       who,
       edited,
@@ -774,11 +861,62 @@ function renderParentTop() {
     chips.appendChild(b);
   }
   const bal = S.balances[S.selected] || {};
-  $('parentAccs').innerHTML = ACCOUNTS.map(a => `
-    <div class="acc ${a.cls}"><div class="ic">${a.icon}</div><div class="lb">${sanitize(a.key)}</div>
-    <div class="am">${sanitize(money(bal[a.col]))}</div></div>`).join('');
+  $('parentAccs').innerHTML = `
+    <div class="acc spending"><div class="ic">🛍️</div><div class="lb">בזבוזים</div>
+      <div class="am">${sanitize(money(bal.spending))}</div></div>
+    <div class="acc savings"><div class="ic">🐷</div><div class="lb">חסכון</div>
+      <div class="am">${sanitize(money(savingsOf(S.selected)))}</div>${savingsBarHtml(S.selected, true)}</div>`;
+  $('parentGoal').innerHTML = S.selected ? goalHtml(S.selected, false) : '';
   const c = childById(S.selected);
   $('recentTitle').textContent = c ? `פעולות אחרונות — ${c.name}` : 'פעולות אחרונות';
+}
+
+// ── SAVINGS: breakdown bar + goal ────────────────────────
+/** Stacked bar: how the savings were built (allowance / interest / other). */
+function savingsBarHtml(childId, compact) {
+  const b = S.breakdown[childId] || { allowance: 0, interest: 0, other_in: 0, taken_out: 0 };
+  const parts = [
+    { k: 'al',  label: '📅 דמי כיס', v: Math.max(0, Number(b.allowance)) },
+    { k: 'int', label: '📈 ריבית',   v: Math.max(0, Number(b.interest)) },
+    { k: 'oth', label: '🎁 אחר',     v: Math.max(0, Number(b.other_in)) },
+  ];
+  const sum = parts.reduce((s, p) => s + p.v, 0);
+  if (sum <= 0) return compact ? '' : '<div class="sv-legend">עוד אין כסף בחיסכון</div>';
+  const bar = parts.filter(p => p.v > 0).map(p =>
+    `<span class="sv-${p.k}" style="width:${(p.v / sum * 100).toFixed(2)}%"></span>`).join('');
+  const legend = parts.filter(p => p.v > 0 || p.k !== 'oth').map(p =>
+    `<span><i class="sv-dot sv-${p.k}"></i>${p.label} ${sanitize(fmt(p.v))}</span>`).join('');
+  const out = Number(b.taken_out) > 0 ? `<span>⬇️ יצא ${sanitize(fmt(b.taken_out))}</span>` : '';
+  return `<div class="sv-bar" role="img" aria-label="ממה נבנה החיסכון">${bar}</div>
+    <div class="sv-legend${compact ? ' compact' : ''}">${legend}${out}</div>`;
+}
+const weeksText = n => n === 1 ? 'שבוע אחד' : n === 2 ? 'שבועיים' : `${n} שבועות`;
+/** Goal progress card. forKid → second-person wording + edit button for the child. */
+function goalHtml(childId, forKid) {
+  const g = S.goals[childId];
+  const btn = `<button class="link-btn" type="button" data-sheet="goal">${g ? '✏️ שינוי' : '🎯 קביעת יעד'}</button>`;
+  if (!g) {
+    return `<div class="goal empty-goal"><span>${forKid ? '🎯 רוצה לחסוך למשהו מיוחד?' : '🎯 אין יעד חיסכון'}</span>${btn}</div>`;
+  }
+  const saved = savingsOf(childId), target = Number(g.target);
+  const pct = Math.min(100, saved / target * 100);
+  const remaining = Math.max(0, target - saved);
+  const a = allowanceOf(childId);
+  const perWeek = a.auto_active ? Number(a.savings) + weeklyInterest(a) : 0;
+  let eta;
+  if (remaining <= 0) eta = '🎉 הגעת ליעד! אפשר לבקש מאמא או אבא לקנות.';
+  else if (perWeek > 0) {
+    const w = Math.ceil(remaining / perWeek);
+    const date = new Date(Date.now() + w * 7 * 864e5).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+    eta = `בקצב של ${fmt(perWeek)} ₪ בשבוע (דמי כיס + ריבית) — היעד יושג בעוד <b>${weeksText(w)}</b> (בערך ב־${sanitize(date)})`;
+  } else eta = 'אין כרגע הפקדה שבועית לחיסכון.';
+  if (!forKid && remaining <= 0) eta = '🎉 היעד הושג!';
+  return `<div class="goal">
+    <div class="goal-head"><b>🎯 ${sanitize(g.title)}</b>${btn}</div>
+    <div class="goal-track"><span style="width:${pct.toFixed(1)}%"></span></div>
+    <div class="goal-line">${forKid ? 'חסכת' : 'נחסכו'} <b>${sanitize(fmt(Math.min(saved, target)))} ₪</b> מתוך ${sanitize(fmt(target))} ₪</div>
+    <div class="goal-eta">${eta}</div>
+  </div>`;
 }
 async function renderRecent() {
   if (!S.selected) { renderTxList($('recentList'), []); return; }
@@ -788,7 +926,7 @@ async function renderRecent() {
 async function showParent() {
   showScreen('parent');
   renderParentTop();
-  await run(null, renderRecent);
+  await run(null, async () => { await renderRecent(); await loadNews(); });
 }
 function selectChild(id) {
   S.selected = id;
@@ -818,12 +956,15 @@ function renderLogFilter() {
     f.appendChild(b);
   }
 }
-async function loadLog(reset) {
-  if (reset) S.logOffset = 0;
-  const rows = await fetchTx({ child: S.logFilter, from: S.logOffset, limit: PAGE });
-  renderTxList($('logList'), rows, { showChild: true, showWho: true, canUndo: true, append: !reset });
+let logRows = [], logHasMore = false;
+async function loadLog(reset, limit) {
+  if (reset) { S.logOffset = 0; logRows = []; }
+  const lim = limit || ((S.views.log || 'list') === 'table' ? 500 : PAGE);
+  const rows = await fetchTx({ child: S.logFilter, from: S.logOffset, limit: lim });
+  logRows = logRows.concat(rows);
   S.logOffset += rows.length;
-  $('logMore').style.display = rows.length === PAGE ? 'flex' : 'none';
+  logHasMore = rows.length === lim;
+  renderView('log');
 }
 async function showLog() {
   history.pushState({ screen: 'log' }, '');
@@ -837,21 +978,83 @@ $('logMore').onclick = () => run($('logMore'), () => loadLog(false));
 async function showKid() {
   const c = childById(S.profile.child_id) || { name: S.profile.display_name, avatar: '🙂' };
   const bal = S.balances[S.profile.child_id] || {};
+  const id = S.profile.child_id;
   $('kidHello').textContent = `היי ${c.name}! ${c.avatar}`;
   $('kidTotal').textContent = money(totalOf(bal));
-  const al = allowanceOf(S.profile.child_id);
+  const al = allowanceOf(id);
   $('kidAllow').textContent = al.auto_active && allowanceTotal(al) > 0
-    ? `📅 כל יום שישי מקבלים ${money(allowanceTotal(al))} דמי כיס` : '';
-  $('kidAccs').innerHTML = ACCOUNTS.map(a => `
-    <div class="acc ${a.cls}"><div class="ic">${a.icon}</div>
-      <div><div class="lb">${sanitize(a.key)}</div><div class="ds">${sanitize(a.desc)}</div></div>
-      <div class="am">${sanitize(money(bal[a.col]))}</div></div>`).join('');
+    ? `📅 כל יום שישי: ${fmt(al.spending)} ₪ לבזבוזים, ${fmt(al.savings)} ₪ לחיסכון` +
+      (weeklyInterest(al) > 0 ? ` + ${fmt(weeklyInterest(al))} ₪ ריבית` : '') : '';
+  $('kidAccs').innerHTML = `
+    <div class="acc spending"><div class="ic">🛍️</div>
+      <div><div class="lb">בזבוזים</div><div class="ds">לקניות ושמחות</div></div>
+      <div class="am">${sanitize(money(bal.spending))}</div></div>
+    <div class="acc savings sv-card">
+      <div class="sv-top"><div class="ic">🐷</div>
+        <div><div class="lb">חסכון</div><div class="ds">חוסכים וגדלים עם ריבית!</div></div>
+        <div class="am">${sanitize(money(savingsOf(id)))}</div></div>
+      ${savingsBarHtml(id, false)}</div>`;
+  $('kidGoal').innerHTML = goalHtml(id, true);
   showScreen('kid');
   await run(null, async () => {
-    const rows = await fetchTx({ child: S.profile.child_id, limit: 100 });
-    renderTxList($('kidList'), rows);
+    kidRows = await fetchTx({ child: id, limit: 500 });
+    renderView('kid');
   });
 }
+let kidRows = [];
+
+// ── LIST / TABLE VIEW ────────────────────────────────────
+const PERIODS = [['month', 'החודש'], ['prev', 'החודש שעבר'], ['3m', '3 חודשים'], ['all', 'הכל']];
+function inPeriod(iso, p) {
+  if (p === 'all') return true;
+  const d = new Date(iso), now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth() - (p === '3m' ? 2 : p === 'prev' ? 1 : 0), 1);
+  const end = p === 'prev' ? new Date(now.getFullYear(), now.getMonth(), 1) : null;
+  return d >= start && (!end || d < end);
+}
+/** Balance-sheet style table: income | expenses for the chosen period. */
+function renderLedger(box, rows) {
+  const real = rows.filter(r => !r.isReversed && !r.reverses_group && r.type !== 'העברה' && inPeriod(r.created_at, S.period));
+  const col = (list, cls, title) => {
+    const total = list.reduce((s, r) => s + Math.abs(Number(r.amount)), 0);
+    return `<div class="ledger-col ${cls}"><h4>${title}</h4>
+      ${list.length ? list.map(r => `<div class="ledger-row"><span class="d">${sanitize(r.description)}
+        <small>${sanitize(fmtDT(r.created_at).split(',')[0])} · ${sanitize(acctLabel(r.account))}</small></span>
+        <b>${sanitize(fmt(Math.abs(Number(r.amount))))}</b></div>`).join('') : '<div class="ledger-empty">אין</div>'}
+      <div class="ledger-total"><span>סה״כ</span><span dir="ltr">${sanitize(fmt(total))} ₪</span></div></div>`;
+  };
+  const inc = real.filter(r => Number(r.amount) > 0), exp = real.filter(r => Number(r.amount) < 0);
+  const net = real.reduce((s, r) => s + Number(r.amount), 0);
+  box.innerHTML = `<div class="ledger">${col(inc, 'in', '⬆️ הכנסות')}${col(exp, 'out', '⬇️ הוצאות')}</div>
+    <div class="ledger-net"><span>נשאר לתקופה</span><span dir="ltr" class="${net >= 0 ? 'pos' : 'neg'}">${sanitize(signed(net || 0)).replace('−0.00', '0.00')}</span></div>`;
+}
+const VIEW_TARGETS = {
+  kid: { list: 'kidList', table: 'kidTable', period: 'kidPeriod', rows: () => kidRows, opts: {} },
+  log: { list: 'logList', table: 'logTable', period: 'logPeriod', rows: () => logRows, opts: { showChild: true, showWho: true, canUndo: true } },
+};
+function renderView(key) {
+  const t = VIEW_TARGETS[key], mode = S.views[key] || 'list';
+  const tog = document.querySelector(`[data-view-for="${key}"]`);
+  tog.innerHTML = [['list', '📋 רשימה'], ['table', '📊 טבלה']].map(([m, l]) =>
+    `<button type="button" data-view="${key}:${m}" aria-pressed="${m === mode}">${l}</button>`).join('');
+  $(t.list).hidden = mode !== 'list';
+  $(t.table).hidden = mode !== 'table';
+  $(t.period).hidden = mode !== 'table';
+  if (key === 'log') $('logMore').style.display = mode === 'list' && logHasMore ? 'flex' : 'none';
+  if (mode === 'list') renderTxList($(t.list), t.rows(), t.opts);
+  else {
+    $(t.period).innerHTML = PERIODS.map(([p, l]) =>
+      `<button type="button" data-period="${key}:${p}" aria-pressed="${p === S.period}">${l}</button>`).join('');
+    renderLedger($(t.table), t.rows());
+  }
+}
+async function setView(key, mode) {
+  S.views[key] = mode;
+  try { localStorage.setItem('bomd-view-' + key, mode); } catch {}
+  if (key === 'log' && mode === 'table' && logHasMore) await run(null, () => loadLog(true, 500));
+  renderView(key);
+}
+try { for (const k of ['kid', 'log']) { const v = localStorage.getItem('bomd-view-' + k); if (v) S.views[k] = v; } } catch {}
 
 // ── BOTTOM SHEET ─────────────────────────────────────────
 function buildSheetControls() {
@@ -879,7 +1082,7 @@ let sheetOpen = null;
 let pendingReset = null;   // delayed reset of the last closed form (after the slide-out animation)
 function openSheet(kind) {
   if (pendingReset) { clearTimeout(pendingReset.timer); resetForm(pendingReset.form); pendingReset = null; }
-  const noChild = ['interest', 'password', 'undo', 'edit'].includes(kind);
+  const noChild = ['interest', 'password', 'undo', 'edit', 'goal'].includes(kind);
   if (!S.selected && !noChild) { toast('⚠️ בחרו ילד/ה'); return; }
   const form = $('f-' + kind);
   const c = childById(S.selected);
@@ -890,7 +1093,8 @@ function openSheet(kind) {
   if (kind === 'deposit') {
     const a = allowanceOf(S.selected);
     $('weeklyOneBtn').textContent = `📅 דמי כיס ל${c.name}`;
-    $('weeklyHint').textContent = `דמי הכיס של ${c.name}: ${fmt(a.spending)} בזבוזים · ${fmt(a.savings)} חסכון · ${fmt(a.invest)} השקעה` +
+    $('weeklyHint').textContent = `דמי הכיס של ${c.name}: ${fmt(a.spending)} בזבוזים · ${fmt(a.savings)} חסכון` +
+      (weeklyInterest(a) > 0 ? ` · ${fmt(weeklyInterest(a))} ריבית` : '') +
       (a.auto_active ? ' · מופקדים אוטומטית בשישי 11:59, אין צורך ללחוץ' : '');
   }
   if (kind === 'interest') {
@@ -902,15 +1106,22 @@ function openSheet(kind) {
   if (kind === 'adjust') {
     const b = S.balances[S.selected] || {};
     form.spending.value = Number(b.spending || 0);
-    form.savings.value  = Number(b.savings  || 0);
-    form.invest.value   = Number(b.invest   || 0);
+    form.savings.value  = savingsOf(S.selected);
+  }
+  if (kind === 'goal') {
+    const id = goalChild(), g = S.goals[id], ch = childById(id);
+    $('sheetTitle').textContent = `🎯 יעד חיסכון${ch && S.profile.role === 'admin' ? ` — ${ch.name} ${ch.avatar}` : ''}`;
+    // (inputs are named gtitle/gtarget: form.title / form.target are built-in form properties)
+    form.gtitle.value = g?.title ?? '';
+    form.gtarget.value = g ? Number(g.target) : '';
+    $('goalClear').hidden = !g;
   }
   sheetOpen = kind;
   $('overlay').classList.add('open');
   $('sheet').classList.add('open');
   history.pushState({ sheet: kind }, '');
   // Focus the amount field for the fast path (opens numeric keypad on phones)
-  const first = form.querySelector(kind === 'password' ? '[name="current"]' : '[name="amount"]');
+  const first = form.querySelector(kind === 'password' ? '[name="current"]' : kind === 'goal' ? '[name="gtitle"]' : '[name="amount"]');
   if (first && kind !== 'deposit') setTimeout(() => first.focus({ preventScroll: true }), 260);
 }
 function hideSheet() {
@@ -1018,15 +1229,87 @@ $('f-interest').addEventListener('submit', e => {
 $('f-adjust').addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target;
-  const sp = parseBal(f.spending.value), sv = parseBal(f.savings.value), inv = parseBal(f.invest.value);
-  if ([sp, sv, inv].some(isNaN)) { toast('⚠️ יתרה לא תקינה (0 – 99,999)'); return; }
+  const sp = parseBal(f.spending.value), sv = parseBal(f.savings.value);
+  if ([sp, sv].some(isNaN)) { toast('⚠️ יתרה לא תקינה (0 – 99,999)'); return; }
   const child = S.selected;
   run(e.submitter, async () => {
-    await q(sb.rpc('set_balances', { p_child: child, p_spending: sp, p_savings: sv, p_invest: inv }));
+    await q(sb.rpc('set_balances', { p_child: child, p_spending: sp, p_savings: sv, p_invest: 0 }));
     closeSheet();
     await afterWrite(`✅ היתרה של ${childName(child)} עודכנה`);
   });
 });
+
+// ── SAVINGS GOAL (child or parent) ───────────────────────
+const goalChild = () => S.profile.role === 'admin' ? S.selected : S.profile.child_id;
+async function afterGoal(msg) {
+  closeSheet();
+  toast(msg);
+  await loadSavingsInfo();
+  if (S.profile.role === 'admin') renderParentTop();
+  else $('kidGoal').innerHTML = goalHtml(S.profile.child_id, true);
+}
+$('f-goal').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const title = sliceStr(f.gtitle.value, 60), target = parseAmt(f.gtarget.value);
+  if (!title) { toast('⚠️ כתבו בשביל מה חוסכים'); f.gtitle.focus(); return; }
+  if (isNaN(target) || target < 1) { toast('⚠️ הכניסו סכום יעד'); f.gtarget.focus(); return; }
+  const child = goalChild();
+  run(e.submitter, async () => {
+    await q(sb.rpc('set_goal', { p_child: child, p_target: target, p_title: title }));
+    await afterGoal('🎯 היעד נשמר!');
+  });
+});
+function clearGoal(btn) {
+  if (!confirmTap(btn, 'בטוח? לחצו שוב להסרה')) return;
+  const child = goalChild();
+  run(btn, async () => {
+    await q(sb.rpc('clear_goal', { p_child: child }));
+    await afterGoal('היעד הוסר');
+  });
+}
+
+// ── WHAT'S NEW (parents) ─────────────────────────────────
+async function loadNews() {
+  const box = $('newsBox');
+  const me = S.profile.id;
+  const seen = await q(sb.rpc('my_seen_at'));
+  const [txs, eds] = await Promise.all([
+    q(sb.from('transactions_current').select('id,child_id,account,amount,type,description,created_at,entered_by,reverses_group')
+      .gt('created_at', seen).neq('entered_by', me).order('created_at', { ascending: false }).limit(50)),
+    q(sb.from('transaction_edits').select('id,tx_id,edited_at,edited_by,description,amount,prev_amount')
+      .gt('edited_at', seen).neq('edited_by', me).order('edited_at', { ascending: false }).limit(50)),
+  ]);
+  const items = [
+    ...txs.map(t => ({ at: t.created_at, by: t.entered_by, child: t.child_id,
+      text: `${t.description}${t.reverses_group ? '' : ` · ${acctLabel(t.account)}`}`, amt: signed(t.amount) })),
+    ...eds.map(e => ({ at: e.edited_at, by: e.edited_by, child: txById.get(e.tx_id)?.child_id,
+      text: `✏️ עריכה: ${e.description}`, amt: `${signed(e.prev_amount)} → ${signed(e.amount)}` })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  if (!items.length) { box.hidden = true; return; }
+  const who = [...new Set(items.map(i => nameOf(i.by)))].join(' ו');
+  box.innerHTML = `
+    <div class="news-head"><span>🔔 ${items.length === 1 ? 'פעולה חדשה' : `${items.length} פעולות חדשות`} של ${sanitize(who)}</span>
+      <button class="link-btn" type="button" data-action="news-toggle">הצג ▾</button></div>
+    <ul hidden>${items.map(i => {
+      const c = childById(i.child);
+      return `<li><span>${sanitize(c ? c.avatar + ' ' + c.name + ' · ' : '')}${sanitize(i.text)}
+        <small>${sanitize(fmtDT(i.at))} · ${sanitize(nameOf(i.by))}</small></span><b>${sanitize(i.amt)}</b></li>`;
+    }).join('')}</ul>
+    <button class="btn ghost" type="button" data-action="news-seen" style="margin-top:8px;min-height:40px" hidden>✔️ ראיתי, אפשר להסתיר</button>`;
+  box.hidden = false;
+}
+function toggleNews(btn) {
+  const ul = $('newsBox').querySelector('ul'), seenBtn = $('newsBox').querySelector('[data-action="news-seen"]');
+  ul.hidden = !ul.hidden; seenBtn.hidden = ul.hidden;
+  btn.textContent = ul.hidden ? 'הצג ▾' : 'הסתר ▴';
+}
+function markNewsSeen(btn) {
+  run(btn, async () => {
+    await q(sb.rpc('mark_seen'));
+    $('newsBox').hidden = true;
+  });
+}
 
 // ── PASSWORDS ────────────────────────────────────────────
 $('f-password').addEventListener('submit', e => {
@@ -1078,8 +1361,9 @@ function renderAllowanceRows() {
       <div class="row3">
         <div class="field"><label>🛍️ בזבוזים</label><input class="input" name="spending" inputmode="decimal" autocomplete="off" value="${sanitize(Number(a.spending))}"></div>
         <div class="field"><label>🐷 חסכון</label><input class="input" name="savings" inputmode="decimal" autocomplete="off" value="${sanitize(Number(a.savings))}"></div>
-        <div class="field"><label>📈 השקעה</label><input class="input" name="invest" inputmode="decimal" autocomplete="off" value="${sanitize(Number(a.invest))}"></div>
+        <div class="field"><label>📈 ריבית לחודש</label><input class="input" name="interest" inputmode="decimal" autocomplete="off" value="${sanitize(Number(a.interest_monthly))}"></div>
       </div>
+      <div class="hint" style="margin:-2px 0 6px">ריבית ${sanitize(fmt(a.interest_monthly))} ₪ לחודש = ${sanitize(fmt(weeklyInterest(a)))} ₪ בכל שישי לחיסכון</div>
       <div class="al-foot">
         <label class="toggle"><input type="checkbox" name="auto" ${a.auto_active ? 'checked' : ''}> 🤖 הפקדה אוטומטית</label>
         <button class="btn" type="submit">💾 שמור</button>
@@ -1091,11 +1375,13 @@ function renderAllowanceRows() {
 function saveAllowance(e) {
   e.preventDefault();
   const f = e.target, child = f.dataset.child;
-  const vals = ['spending', 'savings', 'invest'].map(k => parseBal(f[k].value));
+  const vals = ['spending', 'savings'].map(k => parseBal(f[k].value));
+  const interest = parseBal(f.interest.value);
   if (vals.some(v => isNaN(v) || v > 1000)) { toast('⚠️ סכום לא תקין (0 – 1,000)'); return; }
+  if (isNaN(interest) || interest > 100) { toast('⚠️ ריבית חודשית לא תקינה (0 – 100)'); return; }
   run(e.submitter, async () => {
     await q(sb.rpc('set_allowance', {
-      p_child: child, p_spending: vals[0], p_savings: vals[1], p_invest: vals[2], p_auto_active: f.auto.checked,
+      p_child: child, p_spending: vals[0], p_savings: vals[1], p_interest_monthly: interest, p_auto_active: f.auto.checked,
     }));
     await loadAllowance();
     renderAllowanceRows();
@@ -1160,7 +1446,7 @@ function openEdit(btn) {
   f.amount.value = Math.abs(amt);
   f.desc.value = tx.description;
   f.note.value = '';
-  f.querySelectorAll('input[name="account"]').forEach(i => { i.checked = i.value === tx.account; });
+  f.querySelectorAll('input[name="account"]').forEach(i => { i.checked = i.value === acctLabel(tx.account); });
 }
 $('f-edit').addEventListener('submit', e => {
   e.preventDefault();
@@ -1200,7 +1486,7 @@ function undo(btn) {
   const c = childById(rows[0]?.child_id);
   $('undoSummary').innerHTML =
     (c ? `<div><span>${sanitize(c.avatar)} ${sanitize(c.name)}</span></div>` : '') +
-    rows.map(r => `<div><span>${sanitize(r.description)} · ${sanitize(r.account)}</span>
+    rows.map(r => `<div><span>${sanitize(r.description)} · ${sanitize(acctLabel(r.account))}</span>
       <b>${Number(r.amount) > 0 ? '+' : '−'}${sanitize(fmt(Math.abs(Number(r.amount))))} ₪</b></div>`).join('');
   openSheet('undo');
   updateUndoHint();
@@ -1218,8 +1504,10 @@ $('f-undo').addEventListener('submit', e => {
 
 // ── EVENT DELEGATION ─────────────────────────────────────
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-sheet],[data-action],[data-undo],[data-edit],[data-hist]');
+  const el = e.target.closest('[data-sheet],[data-action],[data-undo],[data-edit],[data-hist],[data-view],[data-period]');
   if (!el) return;
+  if (el.dataset.view) { const [k, m] = el.dataset.view.split(':'); return setView(k, m); }
+  if (el.dataset.period) { const [k, p] = el.dataset.period.split(':'); S.period = p; return renderView(k); }
   if (el.dataset.sheet) return openSheet(el.dataset.sheet);
   if (el.dataset.undo) return undo(el);
   if (el.dataset.edit) return openEdit(el);
@@ -1232,6 +1520,9 @@ document.addEventListener('click', e => {
     case 'close':  return closeSheet();
     case 'weekly-one': if (confirmTap(el)) weekly(el, S.selected); return;
     case 'weekly-all': if (confirmTap(el)) weekly(el, 'all'); return;
+    case 'goal-clear': return clearGoal(el);
+    case 'news-toggle': return toggleNews(el);
+    case 'news-seen': return markNewsSeen(el);
   }
 });
 
