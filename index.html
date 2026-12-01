@@ -256,6 +256,8 @@
     .log-mini li:last-child { border-bottom: none; }
     .log-mini small { color: #888; display: block; margin-top: 2px; }
     .kid-allow { text-align: center; color: rgba(255,255,255,0.9); font-size: 0.88rem; margin: -6px 0 14px; }
+    .push-invite { display: block; margin: -4px auto 14px; background: rgba(255,255,255,0.18); color: white; border: none; border-radius: 50px; min-height: 44px; padding: 0 18px; font-weight: 600; font-size: 0.92rem; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -328,6 +330,12 @@
     <h1>⚙️ הגדרות</h1>
   </div>
   <section class="card">
+    <h2>🔔 התראות בטלפון</h2>
+    <p class="note">תקבלו התראה כשההורה השני רושם, עורך או מבטל פעולה. ההגדרה היא לכל טלפון בנפרד.</p>
+    <p class="hint" id="pushNote"></p>
+    <button class="btn" type="button" data-action="push-toggle" id="pushBtn" hidden>🔔 הפעלת התראות</button>
+  </section>
+  <section class="card">
     <h2>📅 דמי כיס שבועיים</h2>
     <p class="note">🤖 מופקדים אוטומטית בכל יום שישי ב־11:59, יחד עם הריבית השבועית לחיסכון (הריבית החודשית מחולקת לשבועות). אפשר לכבות לכל ילד/ה בנפרד (למשל בחופשה).</p>
     <div id="allowanceRows"></div>
@@ -352,11 +360,13 @@
 <main id="kid" class="screen">
   <div class="bar">
     <h1 id="kidHello"></h1>
+    <button class="pill-btn" data-action="push-toggle" id="kidPushBtn" aria-label="התראות" hidden>🔕</button>
     <button class="pill-btn" data-sheet="password" aria-label="החלפת סיסמה">🔑</button>
     <button class="pill-btn" data-action="logout">יציאה</button>
   </div>
   <div class="kid-total"><div>סה״כ יש לי</div><div class="big" id="kidTotal"></div></div>
   <div class="kid-allow" id="kidAllow"></div>
+  <button class="push-invite" type="button" data-action="push-toggle" id="pushInvite" hidden>🔔 רוצה לדעת כשנכנס כסף? הפעלת התראות</button>
   <div class="kid-accs" id="kidAccs"></div>
   <div class="card goal-card" id="kidGoal"></div>
   <section class="card">
@@ -813,7 +823,8 @@ $('loginForm').addEventListener('submit', e => {
 });
 
 async function logout() {
-  await run(null, () => sb.auth.signOut());
+  // Stop this phone's notifications first, so the next user doesn't get them.
+  await run(null, async () => { await disablePush({ quiet: true }).catch(console.warn); await sb.auth.signOut(); });
   S.profile = null; S.children = []; S.balances = {}; S.selected = null;
   showScreen('login');
 }
@@ -845,6 +856,7 @@ async function enter() {
   } else {
     await showKid();
   }
+  syncPush();
 }
 
 // ── PARENT HOME ──────────────────────────────────────────
@@ -1311,6 +1323,98 @@ function markNewsSeen(btn) {
   });
 }
 
+// ── PHONE NOTIFICATIONS (Web Push) ───────────────────────
+// What is sent and to whom is decided server-side (supabase/007-push-notifications.sql).
+// This file only signs the phone up / off. The VAPID public key is public by design.
+const VAPID_PUBLIC_KEY = 'BIqlu6dVxn45BdVWrobo1Tcs08ZEOAez_90Nn-sVRsaQqhst35Ydq_9EKYl_T5JETo_aWrjBDY_bLm7ufRWgD2w';
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let swReady = null;
+function getSW() {
+  if (!swReady) swReady = navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready);
+  return swReady;
+}
+function b64uBytes(s) {
+  const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+}
+async function currentSub() {
+  if (!pushSupported()) return null;
+  return (await getSW()).pushManager.getSubscription();
+}
+/** 'on' | 'off' | 'denied' | 'ios-install' | 'unsupported' */
+async function pushState() {
+  if (!pushSupported()) return IS_IOS && !IS_STANDALONE ? 'ios-install' : 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  return Notification.permission === 'granted' && await currentSub() ? 'on' : 'off';
+}
+async function savePushSub(sub) {
+  const j = sub.toJSON();
+  await q(sb.rpc('save_push_subscription', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }));
+}
+async function enablePush() {
+  // Must be the very first call after the tap: iPhone only asks inside a user gesture.
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { toast('🔕 ההתראות לא אושרו. אפשר לאשר אותן בהגדרות הטלפון', 5000); return; }
+  const reg = await getSW();
+  const sub = await reg.pushManager.getSubscription()
+    || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(VAPID_PUBLIC_KEY) });
+  await savePushSub(sub);
+  toast('🔔 ההתראות הופעלו בטלפון הזה');
+}
+async function disablePush({ quiet = false } = {}) {
+  const sub = await currentSub();
+  if (sub) {
+    try { await q(sb.rpc('delete_push_subscription', { p_endpoint: sub.endpoint })); } catch (e) { console.warn(e); }
+    await sub.unsubscribe();
+  }
+  if (!quiet) toast('🔕 ההתראות כובו בטלפון הזה');
+}
+const PUSH_TEXT = {
+  on: '✅ ההתראות פעילות בטלפון הזה.',
+  off: 'ההתראות כבויות בטלפון הזה.',
+  denied: '🔕 ההתראות חסומות. אפשר לאשר אותן בהגדרות הטלפון ואז לחזור לכאן.',
+  'ios-install': '📱 באייפון: לחצו על "שיתוף" ← "הוספה למסך הבית", ופתחו את האפליקציה מהמסך הבית כדי להפעיל התראות.',
+  unsupported: 'הדפדפן הזה לא תומך בהתראות.',
+};
+let pushNow = 'unsupported';
+async function renderPush() {
+  pushNow = await pushState().catch(() => 'unsupported');
+  $('pushNote').textContent = PUSH_TEXT[pushNow];
+  $('pushBtn').hidden = pushNow !== 'on' && pushNow !== 'off';
+  $('pushBtn').textContent = pushNow === 'on' ? '🔕 כיבוי התראות' : '🔔 הפעלת התראות';
+  $('kidPushBtn').hidden = pushNow === 'unsupported';
+  $('kidPushBtn').textContent = pushNow === 'on' ? '🔔' : '🔕';
+  $('pushInvite').hidden = pushNow !== 'off' && pushNow !== 'ios-install';
+}
+/** Uses the state from the last render, so the permission prompt stays inside the tap. */
+function togglePush(btn) {
+  if (pushNow === 'on')  return run(btn, async () => { await disablePush(); await renderPush(); });
+  if (pushNow === 'off') return run(btn, async () => { await enablePush(); await renderPush(); });
+  toast(PUSH_TEXT[pushNow], 6000);
+}
+/** After login: re-link this phone to whoever is logged in now, then show the state. */
+async function syncPush() {
+  try {
+    if (pushSupported() && Notification.permission === 'granted') {
+      const sub = await currentSub();
+      if (sub) await savePushSub(sub);
+    }
+  } catch (e) { console.warn('push sync', e); }
+  await renderPush();
+}
+/** A tapped notification focuses the open app: reload its numbers. */
+async function refreshAll() {
+  if (!S.profile) return;
+  if (S.profile.role === 'admin') {
+    await run(null, async () => { await refreshBalances(); renderParentTop(); await renderRecent(); await loadNews(); });
+  } else {
+    await run(null, loadChildrenAndBalances);
+    await showKid();
+  }
+}
+
 // ── PASSWORDS ────────────────────────────────────────────
 $('f-password').addEventListener('submit', e => {
   e.preventDefault();
@@ -1523,10 +1627,15 @@ document.addEventListener('click', e => {
     case 'goal-clear': return clearGoal(el);
     case 'news-toggle': return toggleNews(el);
     case 'news-seen': return markNewsSeen(el);
+    case 'push-toggle': return togglePush(el);
   }
 });
 
 // ── START ────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  getSW().catch(e => console.warn('service worker', e));
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type === 'refresh') refreshAll(); });
+}
 sb.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT' && S.profile) { S.profile = null; showScreen('login'); }
 });
