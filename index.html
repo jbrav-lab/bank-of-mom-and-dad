@@ -129,9 +129,22 @@
     .view-toggle { display: flex; flex: 0 0 auto; gap: 4px; background: #f3f4f6; border-radius: 50px; padding: 3px; }
     .view-toggle button { border: none; background: none; border-radius: 50px; padding: 0 10px; min-height: 32px; font-size: 0.82rem; font-weight: 600; color: #555; white-space: nowrap; }
     .view-toggle button[aria-pressed="true"] { background: white; color: #3f3fae; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
-    .period { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
-    .period button { flex: 1 0 auto; border: 2px solid #e5e7eb; background: white; border-radius: 50px; min-height: 34px; padding: 0 8px; font-size: 0.78rem; }
-    .period button[aria-pressed="true"] { border-color: #667eea; background: #eef0fd; color: #3f3fae; font-weight: 700; }
+    .period { margin-bottom: 10px; }
+    .period-chips { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; }
+    .period-chips button { flex: 1 0 auto; border: 2px solid #e5e7eb; background: white; border-radius: 50px; min-height: 34px; padding: 0 8px; font-size: 0.78rem; }
+    .period-chips button[aria-pressed="true"] { border-color: #667eea; background: #eef0fd; color: #3f3fae; font-weight: 700; }
+    .range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .range label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: #666; min-width: 0; }
+    .range .input { direction: ltr; text-align: center; padding: 8px 6px; min-height: 44px; font-size: 0.95rem; min-width: 0; width: 100%; }
+    .ledger-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .ledger-sum > div { border-radius: 12px; padding: 8px 6px; text-align: center; min-width: 0; }
+    .ledger-sum small { display: block; font-size: 0.72rem; font-weight: 600; }
+    .ledger-sum b { display: block; font-size: 0.95rem; white-space: nowrap; margin-top: 2px; }
+    .ledger-sum .in { background: #dcfce7; color: #166534; }
+    .ledger-sum .out { background: #fee2e2; color: #991b1b; }
+    .ledger-sum .net { background: #eef0fd; color: #3f3fae; }
+    .ledger-toggle { display: block; width: 100%; margin: 8px 0; min-height: 40px; border: none; border-radius: 12px; background: #f3f4f6; color: #3f3fae; font-weight: 700; font-size: 0.88rem; }
+    .ledger + .ledger-sum { margin-top: 10px; }
     .ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ledger-col { border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; min-width: 0; }
     .ledger-col h4 { font-size: 0.9rem; padding: 8px 10px; }
@@ -141,9 +154,7 @@
     .ledger-row .d { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ledger-row small { display: block; color: #999; font-size: 0.7rem; }
     .ledger-row b { white-space: nowrap; direction: ltr; }
-    .ledger-total { display: flex; justify-content: space-between; padding: 8px 10px; border-top: 2px solid #e5e7eb; font-weight: 800; font-size: 0.85rem; background: #f9fafb; }
     .ledger-empty { padding: 10px; color: #aaa; font-size: 0.8rem; text-align: center; }
-    .ledger-net { display: flex; justify-content: space-between; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #eef0fd; font-weight: 800; }
     .acc { border-radius: 16px; padding: 10px 8px; color: white; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
     .acc .ic { font-size: 1.3rem; }
     .acc .lb { font-size: 0.82rem; font-weight: 600; }
@@ -570,7 +581,7 @@ const S = {
   breakdown: {},      // childId -> { allowance, interest, other_in, taken_out } (savings)
   goals: {},          // childId -> { target, title } (open goal)
   views: {},          // list key -> 'list' | 'table'
-  period: 'month',    // table period: month | prev | 3m | all
+  range: ['', ''],    // table dates [from, to] 'YYYY-MM-DD' (set to this month below)
   names: {},          // profile id -> display name (parents only)
   selected: null,     // selected child id (parent view)
   logFilter: 'all',
@@ -690,12 +701,14 @@ async function refreshBalances() {
   await loadSavingsInfo();
 }
 const savingsOf = id => { const b = S.balances[id] || {}; return Number(b.savings || 0) + Number(b.invest || 0); };
-async function fetchTx({ child = 'all', from = 0, limit = PAGE } = {}) {
+async function fetchTx({ child = 'all', from = 0, limit = PAGE, since = null, until = null } = {}) {
   let query = sb.from('transactions_current')
     .select('id,group_id,child_id,account,amount,type,description,note,hidden_from_child,created_at,reverses_group,auto,entered_by,last_edited_by,last_edited_at,edit_count')
     .order('created_at', { ascending: false }).order('id', { ascending: false })
     .range(from, from + limit - 1);
   if (child !== 'all') query = query.eq('child_id', child);
+  if (since) query = query.gte('created_at', since);
+  if (until) query = query.lt('created_at', until);
   const rows = await q(query);
   // Which of these groups have already been cancelled (and was it hidden from the child)?
   const groups = [...new Set(rows.map(r => r.group_id))];
@@ -971,8 +984,9 @@ function renderLogFilter() {
 let logRows = [], logHasMore = false;
 async function loadLog(reset, limit) {
   if (reset) { S.logOffset = 0; logRows = []; }
-  const lim = limit || ((S.views.log || 'list') === 'table' ? 500 : PAGE);
-  const rows = await fetchTx({ child: S.logFilter, from: S.logOffset, limit: lim });
+  const table = viewOf('log') === 'table';
+  const lim = limit || (table ? TABLE_LIMIT : PAGE);
+  const rows = await fetchTx({ child: S.logFilter, from: S.logOffset, limit: lim, ...(table ? rangeQuery() : {}) });
   logRows = logRows.concat(rows);
   S.logOffset += rows.length;
   logHasMore = rows.length === lim;
@@ -1008,65 +1022,113 @@ async function showKid() {
       ${savingsBarHtml(id, false)}</div>`;
   $('kidGoal').innerHTML = goalHtml(id, true);
   showScreen('kid');
-  await run(null, async () => {
-    kidRows = await fetchTx({ child: id, limit: 500 });
-    renderView('kid');
-  });
+  await run(null, loadKidRows);
 }
 let kidRows = [];
+async function loadKidRows() {
+  const table = viewOf('kid') === 'table';
+  kidRows = await fetchTx({ child: S.profile.child_id, limit: table ? TABLE_LIMIT : 500, ...(table ? rangeQuery() : {}) });
+  renderView('kid');
+}
 
 // ── LIST / TABLE VIEW ────────────────────────────────────
-const PERIODS = [['month', 'החודש'], ['prev', 'החודש שעבר'], ['3m', '3 חודשים'], ['all', 'הכל']];
-function inPeriod(iso, p) {
-  if (p === 'all') return true;
-  const d = new Date(iso), now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth() - (p === '3m' ? 2 : p === 'prev' ? 1 : 0), 1);
-  const end = p === 'prev' ? new Date(now.getFullYear(), now.getMonth(), 1) : null;
-  return d >= start && (!end || d < end);
+const TABLE_LIMIT = 2000;
+const VIEW_KEY = 'bomd-view2-';   // v2: "table" became the default, so older saved choices are reset once
+const viewOf = key => S.views[key] || 'table';
+// Periods are Israel calendar days, 'YYYY-MM-DD' (compared as strings).
+const dayIL = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+const todayIL = () => dayIL(Date.now());
+function addDays(s, n) { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function monthStart(offset) {
+  const [y, m] = todayIL().split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + offset, 1));
+  return d.toISOString().slice(0, 10);
 }
-/** Balance-sheet style table: income | expenses for the chosen period. */
-function renderLedger(box, rows) {
-  const real = rows.filter(r => !r.isReversed && !r.reverses_group && r.type !== 'העברה' && inPeriod(r.created_at, S.period));
-  const col = (list, cls, title) => {
-    const total = list.reduce((s, r) => s + Math.abs(Number(r.amount)), 0);
-    return `<div class="ledger-col ${cls}"><h4>${title}</h4>
+const PERIODS = [
+  ['month', 'החודש',      () => [monthStart(0), todayIL()]],
+  ['prev',  'החודש שעבר', () => [monthStart(-1), addDays(monthStart(0), -1)]],
+  ['3m',    '3 חודשים',   () => [monthStart(-2), todayIL()]],
+  ['all',   'הכל',        () => ['', '']],
+];
+S.range = PERIODS[0][2]();          // [from, to]; '' = open-ended
+const inRange = iso => { const d = dayIL(iso); return (!S.range[0] || d >= S.range[0]) && (!S.range[1] || d <= S.range[1]); };
+/** Server-side filter with a day of slack each side (time zones); inRange() then filters exactly. */
+function rangeQuery() {
+  const [f, t] = S.range;
+  return { since: f ? addDays(f, -1) + 'T00:00:00Z' : null, until: t ? addDays(t, 2) + 'T00:00:00Z' : null };
+}
+
+const ledgerOpen = { kid: false, log: false };   // details collapsed by default
+/** Income | expenses for the chosen dates. Collapsed: totals line + "show". Open: details, totals at the bottom. */
+function renderLedger(box, rows, key) {
+  const real = rows.filter(r => !r.isReversed && !r.reverses_group && r.type !== 'העברה' && inRange(r.created_at));
+  const inc = real.filter(r => Number(r.amount) > 0), exp = real.filter(r => Number(r.amount) < 0);
+  const sum = list => list.reduce((s, r) => s + Math.abs(Number(r.amount)), 0);
+  const net = real.reduce((s, r) => s + Number(r.amount), 0);
+  const totals = `<div class="ledger-sum">
+      <div class="in"><small>⬆️ הכנסות</small><b dir="ltr">${sanitize(fmt(sum(inc)))} ₪</b></div>
+      <div class="out"><small>⬇️ הוצאות</small><b dir="ltr">${sanitize(fmt(sum(exp)))} ₪</b></div>
+      <div class="net"><small>נשאר לתקופה</small><b dir="ltr" class="${net >= 0 ? 'pos' : 'neg'}">${sanitize(signed(net || 0)).replace('−0.00', '0.00')}</b></div>
+    </div>`;
+  const open = ledgerOpen[key];
+  const toggle = `<button type="button" class="ledger-toggle" data-ledger="${key}" aria-expanded="${open}">
+      ${open ? '▴ הסתרת הפירוט' : `▾ הצגת הפירוט (${real.length} פעולות)`}</button>`;
+  if (!open) { box.innerHTML = totals + toggle; return; }
+  const col = (list, cls, title) => `<div class="ledger-col ${cls}"><h4>${title}</h4>
       ${list.length ? list.map(r => `<div class="ledger-row"><span class="d">${sanitize(r.description)}
         <small>${sanitize(fmtDT(r.created_at).split(',')[0])} · ${sanitize(acctLabel(r.account))}</small></span>
-        <b>${sanitize(fmt(Math.abs(Number(r.amount))))}</b></div>`).join('') : '<div class="ledger-empty">אין</div>'}
-      <div class="ledger-total"><span>סה״כ</span><span dir="ltr">${sanitize(fmt(total))} ₪</span></div></div>`;
-  };
-  const inc = real.filter(r => Number(r.amount) > 0), exp = real.filter(r => Number(r.amount) < 0);
-  const net = real.reduce((s, r) => s + Number(r.amount), 0);
-  box.innerHTML = `<div class="ledger">${col(inc, 'in', '⬆️ הכנסות')}${col(exp, 'out', '⬇️ הוצאות')}</div>
-    <div class="ledger-net"><span>נשאר לתקופה</span><span dir="ltr" class="${net >= 0 ? 'pos' : 'neg'}">${sanitize(signed(net || 0)).replace('−0.00', '0.00')}</span></div>`;
+        <b>${sanitize(fmt(Math.abs(Number(r.amount))))}</b></div>`).join('') : '<div class="ledger-empty">אין</div>'}</div>`;
+  box.innerHTML = toggle + `<div class="ledger">${col(inc, 'in', '⬆️ הכנסות')}${col(exp, 'out', '⬇️ הוצאות')}</div>` + totals;
+}
+/** Quick period chips + from/to date pickers. */
+function renderPeriod(key) {
+  const [f, t] = S.range, today = todayIL();
+  $(VIEW_TARGETS[key].period).innerHTML = `
+    <div class="period-chips">${PERIODS.map(([p, l, fn]) => {
+      const [a, b] = fn();
+      return `<button type="button" data-period="${key}:${p}" aria-pressed="${a === f && b === t}">${l}</button>`;
+    }).join('')}</div>
+    <div class="range">
+      <label>מתאריך<input class="input" type="date" data-range="${key}:0" value="${f}" max="${today}"></label>
+      <label>עד תאריך<input class="input" type="date" data-range="${key}:1" value="${t}" max="${today}"></label>
+    </div>`;
+}
+async function setRange(key, range) {
+  if (range[0] && range[1] && range[0] > range[1]) range = [range[1], range[0]];
+  S.range = range;
+  await run(null, () => key === 'log' ? loadLog(true) : loadKidRows());
 }
 const VIEW_TARGETS = {
   kid: { list: 'kidList', table: 'kidTable', period: 'kidPeriod', rows: () => kidRows, opts: {} },
   log: { list: 'logList', table: 'logTable', period: 'logPeriod', rows: () => logRows, opts: { showChild: true, showWho: true, canUndo: true } },
 };
 function renderView(key) {
-  const t = VIEW_TARGETS[key], mode = S.views[key] || 'list';
+  const t = VIEW_TARGETS[key], mode = viewOf(key);
   const tog = document.querySelector(`[data-view-for="${key}"]`);
-  tog.innerHTML = [['list', '📋 רשימה'], ['table', '📊 טבלה']].map(([m, l]) =>
+  tog.innerHTML = [['table', '📊 טבלה'], ['list', '📋 רשימה']].map(([m, l]) =>
     `<button type="button" data-view="${key}:${m}" aria-pressed="${m === mode}">${l}</button>`).join('');
   $(t.list).hidden = mode !== 'list';
   $(t.table).hidden = mode !== 'table';
   $(t.period).hidden = mode !== 'table';
   if (key === 'log') $('logMore').style.display = mode === 'list' && logHasMore ? 'flex' : 'none';
   if (mode === 'list') renderTxList($(t.list), t.rows(), t.opts);
-  else {
-    $(t.period).innerHTML = PERIODS.map(([p, l]) =>
-      `<button type="button" data-period="${key}:${p}" aria-pressed="${p === S.period}">${l}</button>`).join('');
-    renderLedger($(t.table), t.rows());
-  }
+  else { renderPeriod(key); renderLedger($(t.table), t.rows(), key); }
 }
+/** Switching view reloads: the table loads by date range, the list loads the latest entries. */
 async function setView(key, mode) {
   S.views[key] = mode;
-  try { localStorage.setItem('bomd-view-' + key, mode); } catch {}
-  if (key === 'log' && mode === 'table' && logHasMore) await run(null, () => loadLog(true, 500));
-  renderView(key);
+  try { localStorage.setItem(VIEW_KEY + key, mode); } catch {}
+  await run(null, () => key === 'log' ? loadLog(true) : loadKidRows());
 }
-try { for (const k of ['kid', 'log']) { const v = localStorage.getItem('bomd-view-' + k); if (v) S.views[k] = v; } } catch {}
+try { for (const k of ['kid', 'log']) { const v = localStorage.getItem(VIEW_KEY + k); if (v === 'list' || v === 'table') S.views[k] = v; } } catch {}
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-range]');
+  if (!el) return;
+  const [k, i] = el.dataset.range.split(':');
+  const r = [...S.range];
+  r[Number(i)] = el.value;
+  setRange(k, r);
+});
 
 // ── BOTTOM SHEET ─────────────────────────────────────────
 function buildSheetControls() {
@@ -1608,10 +1670,11 @@ $('f-undo').addEventListener('submit', e => {
 
 // ── EVENT DELEGATION ─────────────────────────────────────
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-sheet],[data-action],[data-undo],[data-edit],[data-hist],[data-view],[data-period]');
+  const el = e.target.closest('[data-sheet],[data-action],[data-undo],[data-edit],[data-hist],[data-view],[data-period],[data-ledger]');
   if (!el) return;
   if (el.dataset.view) { const [k, m] = el.dataset.view.split(':'); return setView(k, m); }
-  if (el.dataset.period) { const [k, p] = el.dataset.period.split(':'); S.period = p; return renderView(k); }
+  if (el.dataset.period) { const [k, p] = el.dataset.period.split(':'); return setRange(k, PERIODS.find(x => x[0] === p)[2]()); }
+  if (el.dataset.ledger) { ledgerOpen[el.dataset.ledger] = !ledgerOpen[el.dataset.ledger]; return renderView(el.dataset.ledger); }
   if (el.dataset.sheet) return openSheet(el.dataset.sheet);
   if (el.dataset.undo) return undo(el);
   if (el.dataset.edit) return openEdit(el);
